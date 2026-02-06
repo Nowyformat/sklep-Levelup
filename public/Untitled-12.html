@@ -1,0 +1,171 @@
+"use client";
+import React, { useState, useMemo } from 'react';
+import { Check, Phone, Truck, ShieldCheck, Clock } from 'lucide-react';
+
+export default function Page() {
+  // --- KONFIGURACJA ---
+  const [size, setSize] = useState('120x60');
+  const [tabletop, setTabletop] = useState('dab'); // dab, orzech, czarne
+  const [frame, setFrame] = useState('czarny'); // czarny, bialy
+  const [selectedAcc, setSelectedAcc] = useState<string[]>([]);
+  const [shipping, setShipping] = useState('standard');
+
+  // --- CENNIK ---
+  const prices = {
+    base: 1499,
+    sizes: { '120x60': 0, '130x65': 150, '140x70': 300 },
+    materials: { dab: 0, orzech: 250, czarne: 150 },
+    acc: { 
+      ladowarka: { name: 'Ładowarka indukcyjna', price: 149, img: '/acc-ladowarka.jpg' },
+      przepust: { name: 'Przepust kablowy ALU', price: 79, img: '/acc-przepust.jpg' },
+      wieszak: { name: 'Wieszak na słuchawki', price: 49, img: '/acc-wieszak.jpg' }
+    },
+    shipping: { standard: 0, express: 99 }
+  };
+
+  const totalPrice = useMemo(() => {
+    let sum = prices.base;
+    sum += prices.sizes[size as keyof typeof prices.sizes];
+    sum += prices.materials[tabletop as keyof typeof prices.materials];
+    selectedAcc.forEach(accKey => {
+      sum += prices.acc[accKey as keyof typeof prices.acc].price;
+    });
+    sum += prices.shipping[shipping as keyof typeof prices.shipping];
+    return sum;
+  }, [size, tabletop, selectedAcc, shipping]);
+
+  const toggleAcc = (id: string) => {
+    setSelectedAcc(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
+  };
+
+  return (
+    <div className="min-h-screen bg-white text-slate-900 font-sans">
+      
+      {/* NAWIGACJA */}
+      <nav className="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-md border-b border-slate-100 px-6 py-4 flex justify-between items-center">
+        <div className="text-2xl font-black italic tracking-tighter uppercase">VERTIX<span className="text-blue-600">.</span></div>
+        <div className="hidden md:flex gap-8 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+          <a href="#config" className="hover:text-blue-600 transition">Konfigurator</a>
+          <a href="#about" className="hover:text-blue-600 transition">O nas</a>
+          <a href="#contact" className="hover:text-blue-600 transition">Kontakt</a>
+        </div>
+        <a href="tel:883602009" className="flex items-center gap-2 bg-slate-900 text-white px-5 py-2 rounded-full text-[11px] font-bold">
+          <Phone size={14} /> 883 602 009
+        </a>
+      </nav>
+
+      <main className="pt-20">
+        <div className="grid lg:grid-cols-2">
+          
+          {/* PODGLĄD */}
+          <div className="lg:sticky lg:top-20 h-fit lg:h-[calc(100vh-80px)] bg-[#f9f9fb] p-8 flex flex-col justify-center items-center">
+            <div className="relative w-full max-w-xl aspect-square bg-white rounded-[40px] shadow-2xl border border-slate-100 overflow-hidden group">
+               {/* dynamiczne zdjęcie blatu na podstawie Twoich plików */}
+               <img 
+                src={`/biurko-${tabletop}.jpg`} 
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                alt="Wybrane biurko" 
+               />
+               <div className="absolute top-6 left-6 flex gap-2">
+                 <span className="bg-white/90 backdrop-blur px-3 py-1 rounded-full text-[9px] font-bold uppercase shadow-sm">{size} cm</span>
+                 <span className="bg-white/90 backdrop-blur px-3 py-1 rounded-full text-[9px] font-bold uppercase shadow-sm">Stelaż: {frame}</span>
+               </div>
+            </div>
+            
+            <div className="mt-10 grid grid-cols-3 gap-10 opacity-40">
+               <div className="text-center"><ShieldCheck size={20} className="mx-auto mb-1"/><p className="text-[9px] font-bold uppercase">5 Lat Gwarancji</p></div>
+               <div className="text-center"><Truck size={20} className="mx-auto mb-1"/><p className="text-[9px] font-bold uppercase">Darmowa Dostawa</p></div>
+               <div className="text-center"><Clock size={20} className="mx-auto mb-1"/><p className="text-[9px] font-bold uppercase">Wysyłka 48h</p></div>
+            </div>
+          </div>
+
+          {/* KONFIGURATOR */}
+          <div id="config" className="p-8 lg:p-20 space-y-16">
+            
+            <section>
+              <h3 className="text-[11px] font-black uppercase tracking-[0.3em] mb-6 text-blue-600">01. Wymiary</h3>
+              <div className="grid gap-2">
+                {['120x60', '130x65', '140x70'].map(s => (
+                  <button key={s} onClick={() => setSize(s)} className={`p-5 rounded-2xl border-2 flex justify-between items-center transition-all ${size === s ? 'border-blue-600 bg-blue-50/50' : 'border-slate-100 hover:border-slate-200'}`}>
+                    <span className="font-bold">{s} cm</span>
+                    <span className="text-xs text-slate-400">+{prices.sizes[s as keyof typeof prices.sizes]} zł</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            <section>
+              <h3 className="text-[11px] font-black uppercase tracking-[0.3em] mb-6 text-blue-600">02. Design</h3>
+              <div className="flex gap-4 mb-8">
+                 <button onClick={() => setTabletop('dab')} className={`w-14 h-14 rounded-full border-4 ${tabletop === 'dab' ? 'border-blue-600 scale-110' : 'border-transparent'} bg-[#d4a373] shadow-lg`}></button>
+                 <button onClick={() => setTabletop('orzech')} className={`w-14 h-14 rounded-full border-4 ${tabletop === 'orzech' ? 'border-blue-600 scale-110' : 'border-transparent'} bg-[#5d4037] shadow-lg`}></button>
+                 <button onClick={() => setTabletop('czarne')} className={`w-14 h-14 rounded-full border-4 ${tabletop === 'czarne' ? 'border-blue-600 scale-110' : 'border-transparent'} bg-[#1a1a1b] shadow-lg`}></button>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                 <button onClick={() => setFrame('czarny')} className={`py-4 rounded-xl border-2 font-bold text-[10px] uppercase tracking-widest ${frame === 'czarny' ? 'bg-slate-900 text-white border-slate-900' : 'border-slate-100'}`}>Stelaż Czarny</button>
+                 <button onClick={() => setFrame('bialy')} className={`py-4 rounded-xl border-2 font-bold text-[10px] uppercase tracking-widest ${frame === 'bialy' ? 'bg-slate-900 text-white border-slate-900' : 'border-slate-100'}`}>Stelaż Biały</button>
+              </div>
+            </section>
+
+            <section>
+              <h3 className="text-[11px] font-black uppercase tracking-[0.3em] mb-6 text-blue-600">03. Akcesoria</h3>
+              <div className="grid gap-3">
+                 {Object.entries(prices.acc).map(([key, item]) => (
+                   <button key={key} onClick={() => toggleAcc(key)} className={`p-4 rounded-2xl border-2 flex items-center transition-all ${selectedAcc.includes(key) ? 'border-blue-600 bg-blue-50/30' : 'border-slate-100 opacity-60'}`}>
+                      <div className="w-16 h-16 rounded-xl overflow-hidden mr-4 bg-slate-100">
+                        <img src={item.img} className="w-full h-full object-cover" alt={item.name} />
+                      </div>
+                      <div className="flex-1 text-left">
+                        <p className="font-bold text-sm">{item.name}</p>
+                        <p className="text-[10px] text-slate-400">+{item.price} zł</p>
+                      </div>
+                      {selectedAcc.includes(key) && <Check size={18} className="text-blue-600" />}
+                   </button>
+                 ))}
+              </div>
+            </section>
+
+            <div className="bg-slate-950 rounded-[40px] p-10 text-white shadow-2xl">
+               <p className="text-slate-500 text-[10px] font-black uppercase tracking-widest mb-2">Suma zamówienia</p>
+               <div className="text-5xl font-black tracking-tighter mb-8">{totalPrice} <span className="text-xl">zł</span></div>
+               <button className="w-full bg-blue-600 hover:bg-blue-500 py-6 rounded-2xl font-black text-sm uppercase tracking-widest transition-all transform active:scale-95 shadow-xl shadow-blue-900/20">
+const handleOrder = () => {
+  const message = `Cześć VERTIX! Chcę zamówić biurko:%0A- Rozmiar: ${size} cm%0A- Blat: ${tabletop}%0A- Stelaż: ${frame}%0A- Akcesoria: ${selectedAcc.join(', ') || 'brak'}%0A- Dostawa: ${shipping}%0A%0AŁączna kwota: ${totalPrice} zł`;
+  window.open(`https://wa.me/48883602009?text=${message}`, '_blank');
+};
+
+// ... w miejscu przycisku:
+<button 
+  onClick={handleOrder}
+  className="w-full bg-blue-600 hover:bg-blue-500 py-6 rounded-2xl font-black text-sm uppercase tracking-widest transition-all shadow-xl"
+>
+  ZAMÓW PRZEZ WHATSAPP
+</button>
+        {/* O NAS */}
+        <section id="about" className="py-32 px-8 bg-white border-t border-slate-100 text-center">
+           <div className="max-w-3xl mx-auto">
+              <h2 className="text-5xl font-black italic tracking-tighter mb-8 uppercase">Zaprojektowane by <span className="text-blue-600">Cię wspierać.</span></h2>
+              <p className="text-xl text-slate-400 font-medium leading-relaxed">
+                VERTIX to nie tylko biurko. To Twoje nowe centrum dowodzenia. Wierzymy, że statyczne siedzenie to przeszłość. Nasze systemy pozwalają Ci na dynamiczną pracę, która dba o Twój kręgosłup i kreatywność. Polska stal, naturalne drewno i technologia, która służy Tobie.
+              </p>
+           </div>
+        </section>
+
+        {/* KONTAKT */}
+        <section id="contact" className="py-20 px-8 bg-slate-50 border-t border-slate-100">
+           <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-12 text-center md:text-left">
+              <div className="text-3xl font-black italic uppercase">Masz pytania? <br/> Jesteśmy dostępni.</div>
+              <div>
+                 <p className="text-[10px] font-black uppercase tracking-widest text-blue-600 mb-2">Zadzwoń bezpośrednio</p>
+                 <a href="tel:883602009" className="text-4xl font-black hover:text-blue-600 transition tracking-tighter">883 602 009</a>
+              </div>
+           </div>
+        </section>
+      </main>
+
+      <footer className="py-12 border-t border-slate-100 text-center text-[9px] font-bold text-slate-300 uppercase tracking-[0.5em]">
+        &copy; 2026 VERTIX DESK SYSTEM • MANUFAKTURA JAKOŚCI
+      </footer>
+    </div>
+  );
+}
